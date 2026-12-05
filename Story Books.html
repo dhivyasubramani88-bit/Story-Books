@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Quest for the Golden Library — Hard Adventure Edition</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@600;700;800&display=swap');
+
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #271936 0%, #110c19 100%);
+      --page-bg: #fdf8ee;
+      --page-shadow: rgba(0, 0, 0, 0.5);
+      --ink: #2c221e;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --gold: #f59e0b;
+      --border-ornament: #d6c5a9;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --puzzle-bg: #f6efe0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      color: #f3e8d2;
+      font-family: 'Nunito', sans-serif;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .book-series-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .solved-pill {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    select#chapterSelect {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fdf8ee;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select#chapterSelect option {
+      background: #1f172b;
+      color: #fdf8ee;
+    }
+
+    /* Storybook Page Container */
+    .book-wrapper {
+      width: 100%;
+      max-width: 860px;
+      perspective: 1500px;
+    }
+
+    .page {
+      background: var(--page-bg);
+      background-image: linear-gradient(to right, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0) 5%, rgba(0,0,0,0) 95%, rgba(0,0,0,0.04) 100%);
+      border-radius: 16px;
+      box-shadow: 0 25px 55px var(--page-shadow), 0 0 0 8px #5c3a21, 0 0 0 11px #d4af37;
+      padding: 34px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .page.turning {
+      opacity: 0;
+      transform: rotateY(-10deg) scale(0.98);
+    }
+
+    .inner-frame {
+      border: 2px solid var(--border-ornament);
+      border-radius: 10px;
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chapter-badge {
+      font-family: 'Nunito', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .chapter-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      text-align: center;
+      color: #1e1612;
+      line-height: 1.25;
+    }
+
+    .illustration-box {
+      width: 116px;
+      height: 116px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.8rem;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.12), 0 6px 16px rgba(0,0,0,0.1);
+      border: 4px solid #fff;
+    }
+
+    .story-text {
+      font-size: 1.12rem;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+
+    .story-text::first-letter {
+      font-family: 'Cinzel', serif;
+      font-size: 2.8rem;
+      float: left;
+      line-height: 0.85;
+      margin-right: 10px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .adventure-clue {
+      background: rgba(194, 65, 12, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: #5c3a21;
+    }
+
+    /* Hard Trial / Question Box */
+    .trial-box {
+      background: var(--puzzle-bg);
+      border: 2px solid #c9b493;
+      border-radius: 12px;
+      padding: 20px 22px;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .trial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .trial-tag {
+      background: #3b1d2a;
+      color: #fde68a;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .attempt-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #6b533e;
+    }
+
+    .trial-question {
+      font-family: 'Lora', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1f1612;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button.option-btn {
+      text-align: left;
+      background: #fffdf9;
+      border: 2px solid #cbb695;
+      color: #2c221e;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      line-height: 1.35;
+    }
+
+    button.option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #fff5eb;
+      transform: translateY(-1px);
+    }
+
+    button.option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    button.option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: #7f1d1d;
+    }
+
+    button.option-btn:disabled {
+      cursor: default;
+    }
+
+    .trial-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button.hint-btn {
+      background: transparent;
+      border: 1.5px dashed #8a6642;
+      color: #5c3a21;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.hint-btn:hover {
+      background: rgba(138, 102, 66, 0.1);
+    }
+
+    .feedback-msg {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.good {
+      background: var(--success-bg);
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .feedback-msg.bad {
+      background: var(--error-bg);
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    .feedback-msg.hint {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #fcd34d;
+    }
+
+    /* Page Footer Navigation */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+      font-family: 'Nunito', sans-serif;
+      gap: 12px;
+    }
+
+    button.nav-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 30px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(194, 65, 12, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    button.nav-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    button.nav-btn:disabled {
+      background: #cbbba0;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .page-number {
+      font-weight: 800;
+      color: #6b533e;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      max-width: 860px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    @media (max-width: 650px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .page {
+        padding: 18px;
+      }
+      .inner-frame {
+        padding: 16px;
+      }
+      .chapter-title {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="book-series-title">⚔️ THE QUEST FOR THE GOLDEN LIBRARY</div>
+    <div class="top-controls">
+      <div class="solved-pill" id="solvedCounter">Trials Cleared: 0 / 13</div>
+      <select id="chapterSelect" aria-label="Jump to Chapter"></select>
+    </div>
+  </div>
+
+  <div class="book-wrapper">
+    <main class="page" id="bookPage">
+      <div class="inner-frame">
+        <div class="chapter-badge" id="chapterBadge">Prologue</div>
+        <h1 class="chapter-title" id="chapterTitle">Loading...</h1>
+        <div class="illustration-box" id="illustrationBox">📖</div>
+        <p class="story-text" id="storyText"></p>
+        <div class="adventure-clue" id="adventureClue"></div>
+
+        <section class="trial-box" aria-label="Hard Chapter Challenge">
+          <div class="trial-header">
+            <span class="trial-tag" id="trialDifficulty">🔥 Master Trial</span>
+            <span class="attempt-counter" id="attemptCounter">Attempts: 0</span>
+          </div>
+          <p class="trial-question" id="trialQuestion"></p>
+          <div class="options-grid" id="optionsGrid"></div>
+          <div class="trial-actions">
+            <button class="hint-btn" id="hintBtn" type="button">💡 Need a Tough Hint?</button>
+          </div>
+          <div class="feedback-msg" id="feedbackMsg"></div>
+        </section>
+      </div>
+
+      <div class="controls">
+        <button class="nav-btn" id="prevBtn" type="button">← Previous</button>
+        <span class="page-number" id="pageNumber">Page 1 of 13</span>
+        <button class="nav-btn" id="nextBtn" type="button">Next Page →</button>
+      </div>
+    </main>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <script>
+    const chapters = [
+      {
+        badge: "Cover • An Interactive Adventure",
+        title: "The Quest for the Golden Library",
+        emoji: "🗺️",
+        bg: "linear-gradient(135deg, #fde68a, #f59e0b)",
+        text: "Welcome, brave traveler! Inside your hands lies a magical storybook where eleven wonderful worlds have been tangled together by a swirling wind of imagination. To restore the Golden Library, you must journey through snowy mountains, wild jungles, bustling classrooms, and the sparkling streets of Paris.",
+        clue: "Tip: Solve each chapter's hard trial to prove you read closely and thought deeply!",
+        trial: {
+          difficulty: "🔥 Prologue Cipher",
+          question: "According to the opening scroll, four distinct settings are mentioned on the journey—yet the stories span eleven worlds. Which sequence correctly orders the FOUR settings named in the prologue from first to last?",
+          options: [
+            "Snowy mountains → Wild jungles → Bustling classrooms → Streets of Paris",
+            "Wild jungles → Snowy mountains → Streets of Paris → Bustling classrooms",
+            "Snowy mountains → Bustling classrooms → Wild jungles → Streets of Paris",
+            "Bustling classrooms → Snowy mountains → Wild jungles → Streets of Paris"
+          ],
+          correctIndex: 0,
+          hint: "Read the final sentence of the prologue word-for-word from left to right.",
+          successText: "Sharp eyes! You matched the exact four-stop route of the prologue."
+        }
+      },
+      {
+        badge: "Chapter 1 • Book 1",
+        title: "Meet the Master",
+        emoji: "🧙‍♂️",
+        bg: "linear-gradient(135deg, #c7d2fe, #818cf8)",
+        text: "Your adventure begins at the top of Whispering Peak, where an ancient clockmaker known only as the Master guards the Compass of Stories. With a twinkle in his eye, he hands you a brass key and warns that the pages of the world are drifting apart. 'Only a true adventurer can gather all eleven tales,' he says.",
+        clue: "Item Gained: The Brass Story-Key ✨",
+        trial: {
+          difficulty: "🔥 Master's Deduction",
+          question: "The Master is called an 'ancient clockmaker' who guards a 'Compass of Stories' and hands you a 'brass key.' Why is a clockmaker's key fitting for a story whose pages are 'drifting apart'?",
+          options: [
+            "Timepieces measure order and sequence, symbolizing bringing scattered chapters back into alignment",
+            "Brass keys only unlock clocks that stop time completely for eleven years",
+            "The Master forgot how to read books and only repairs pocket watches",
+            "A compass cannot work indoors unless paired with a brass key"
+          ],
+          correctIndex: 0,
+          hint: "Think about what a clock governs versus what happens when pages drift out of place.",
+          successText: "Brilliant deduction! Order and sequence hold the whole adventure together."
+        }
+      },
+      {
+        badge: "Chapter 2 • Book 2",
+        title: "The Rabbit and His Dream",
+        emoji: "🐇",
+        bg: "linear-gradient(135deg, #fbcfe8, #f472b6)",
+        text: "Following the compass needle into Clover Meadow, you meet Barnaby, a small white rabbit staring up at the clouds. His biggest dream is to touch the stars, yet he is afraid to leave his burrow. Using the Master's key, you help him build a lantern-balloon, proving that big dreams begin with one brave hop.",
+        clue: "Clue Found: A glowing star-feather pointing toward the Deep Woods.",
+        trial: {
+          difficulty: "🔥 Meadow Logic Trial",
+          question: "Barnaby's dream is to touch the stars, yet his main barrier isn't the height of the sky—it's his burrow. Which statement captures the exact turning point of his story?",
+          options: [
+            "Building a lantern-balloon only mattered after he was willing to step out of his comfort zone",
+            "He reached the actual stars inside his burrow by wishing quietly for three days",
+            "He gave up on the sky because rabbits cannot fly without wings",
+            "The Master's key turned his burrow into a rocket ship"
+          ],
+          correctIndex: 0,
+          hint: "Compare what held him back at first with what you helped him construct.",
+          successText: "Spot on! Courage to leave the burrow unlocked the rest of the journey."
+        }
+      },
+      {
+        badge: "Chapter 3 • Book 3",
+        title: "Morris and Boris",
+        emoji: "🫎",
+        bg: "linear-gradient(135deg, #bbf7d0, #34d399)",
+        text: "Deep in the Whispering Woods, you stumble upon Morris the Moose and Boris the Bear arguing over how to cross a wobbly log bridge. Morris wants to count every step, while Boris wants to leap right across! By combining Morris's careful planning with Boris's fearless energy, all three of you cross safely.",
+        clue: "Lesson Learned: Teamwork turns impossible bridges into easy paths.",
+        trial: {
+          difficulty: "🔥 Woodland Balance Trial",
+          question: "If Morris only counted steps without Boris's energy, or Boris only leaped recklessly without Morris's caution, what risk would each extreme create on a 'wobbly log bridge'?",
+          options: [
+            "Over-hesitation on a shaky log or an unmeasured leap could both cause a slip—balance prevents both",
+            "Counting steps makes a log stop wobbling, while leaping makes it wider",
+            "Boris is too heavy for a log bridge unless Morris carries him",
+            "There was no risk because the bridge was made of stone"
+          ],
+          correctIndex: 0,
+          hint: "Look at the word 'wobbly' and the contrasting traits of 'careful planning' vs. 'fearless energy.'",
+          successText: "Masterful reasoning! You balanced caution and boldness like a true guide."
+        }
+      },
+      {
+        badge: "Chapter 4 • Book 4",
+        title: "Fox and Crow Are Not Friends",
+        emoji: "🦊",
+        bg: "linear-gradient(135deg, #fed7aa, #fb923c)",
+        text: "At the edge of the forest, sly Fox and proud Crow are having a loud rivalry over a shiny golden acorn—which happens to be your next map piece! Instead of taking sides, you challenge them to a riddle contest. Laughing together at the answers, they realize sharing the acorn is far more fun than feuding.",
+        clue: "Item Gained: The Golden Acorn Map 🌰",
+        trial: {
+          difficulty: "🔥 Rivalry Riddle Trial",
+          question: "Why did a riddle contest succeed where taking sides would have failed between Fox and Crow?",
+          options: [
+            "A shared mental game shifted them from 'winner vs. loser' over one prize to shared amusement",
+            "Riddles automatically split a golden acorn into two identical map pieces",
+            "Crow could not hear Fox over the sound of the forest wind",
+            "Fox agreed to give up riddles forever if Crow won once"
+          ],
+          correctIndex: 0,
+          hint: "Notice what happened right before they decided to share: 'Laughing together at the answers.'",
+          successText: "Clever! Wit and shared laughter broke a stubborn deadlock."
+        }
+      },
+      {
+        badge: "Chapter 5 • Book 5",
+        title: "Snow Dog Marley",
+        emoji: "🐕",
+        bg: "linear-gradient(135deg, #bae6fd, #38bdf8)",
+        text: "Suddenly, the path turns white with swirling snowflakes! Out bounds Marley, a giant, joyful yellow dog wearing a red scarf, happily burying his nose in every snowbank. Marley accidentally swallows your compass—only to sneeze it right back out along with a secret trail leading straight to the stables.",
+        clue: "Companion Joined: Marley bounds happily beside you!",
+        trial: {
+          difficulty: "🔥 Blizzard Trail Trial",
+          question: "Even though Marley accidentally swallowed the compass, how did his mishap actually advance your quest?",
+          options: [
+            "Sneezing it back out coincided with revealing a hidden trail toward the stables",
+            "The compass became magical only after being inside a yellow dog",
+            "Marley used the compass to melt all the snowbanks into a river",
+            "He barked directions in fluent French pointing to Paris"
+          ],
+          correctIndex: 0,
+          hint: "Re-read the final sentence of Chapter 5 very carefully.",
+          successText: "Sharp detective work! Even a sneeze pointed toward the next clue."
+        }
+      },
+      {
+        badge: "Chapter 6 • Book 6",
+        title: "Pony Scouts: The New Pony",
+        emoji: "🐴",
+        bg: "linear-gradient(135deg, #fef08a, #eab308)",
+        text: "At the sunny Meadowbrook Stables, the Pony Scouts are welcoming a shy new pony named Buttercup. Buttercup is nervous about her first trail ride through the canyon. You and Marley cheer her on, helping her earn her very first Scout badge as she trots boldly across the stream.",
+        clue: "Clue Found: A trail ribbon pointing south toward the tropical canopy.",
+        trial: {
+          difficulty: "🔥 Canyon Trail Trial",
+          question: "Buttercup starts out 'shy' and 'nervous' about a canyon ride, yet ends by trotting 'boldly across the stream.' Which element in the chapter bridges that change?",
+          options: [
+            "Encouragement from you and Marley while she took on the trail step by step",
+            "A magic potion hidden inside the stream water",
+            "Skipping the canyon completely and going straight to the stables",
+            "Buttercup already had ten Scout badges before arriving"
+          ],
+          correctIndex: 0,
+          hint: "What did you and Marley do when Buttercup felt nervous?",
+          successText: "Well reasoned! Support and action turned nervousness into confidence."
+        }
+      },
+      {
+        badge: "Chapter 7 • Book 7",
+        title: "Rio 2: Vacation in the Wild",
+        emoji: "🦜",
+        bg: "linear-gradient(135deg, #a7f3d0, #10b981)",
+        text: "With a burst of samba music, your path opens into the vibrant Amazon rainforest! Blue macaws Blu and Jewel are on a wild family vacation, teaching their chicks how to soar above the treetops. You join their midnight jungle dance, spotting the next glowing portal high inside a hollow kapok tree.",
+        clue: "Item Gained: A Turquoise Macaw Feather 🪶",
+        trial: {
+          difficulty: "🔥 Canopy Cipher Trial",
+          question: "The chapter pairs two actions: teaching chicks to soar above the treetops and spotting a glowing portal inside a 'hollow kapok tree.' What contrast does that create?",
+          options: [
+            "Flight high above the canopy versus a hidden secret tucked deep inside a tree trunk",
+            "Winter frost on the ground versus summer snow in the kapok tree",
+            "Silence in the jungle versus a quiet library with no music",
+            "Desert sand dunes versus an icy ocean cave"
+          ],
+          correctIndex: 0,
+          hint: "Compare 'above the treetops' with 'high inside a hollow kapok tree.'",
+          successText: "High-flying insight! You caught the contrast between sky and hidden trunk."
+        }
+      },
+      {
+        badge: "Chapter 8 • Book 8",
+        title: "Charlie the Ranch Dog: Charlie's Snowy Day",
+        emoji: "🤠",
+        bg: "linear-gradient(135deg, #e0e7ff, #6366f1)",
+        text: "Stepping through the portal, you land on a frosty ranch where Charlie, a droopy-eared basset hound, insists he is 'working very hard'—mostly by napping near the fireplace! When a blizzard threatens the barn chores, Charlie teams up with Marley to herd the sheep back inside before cocoa time.",
+        clue: "Milestone: Two brave dogs make an unstoppable rescue team!",
+        trial: {
+          difficulty: "🔥 Blizzard Herding Trial",
+          question: "Charlie begins the chapter claiming he works hard while napping by the fire, yet steps up during a blizzard. What does that shift show?",
+          options: [
+            "Relaxing by the fire wasn't laziness—when real trouble hit the barn chores, he stepped into action with Marley",
+            "Charlie slept through the entire blizzard and never left the fireplace",
+            "Marley had to carry all the sheep inside alone while Charlie watched",
+            "The blizzard melted the ranch before Charlie could reach the barn"
+          ],
+          correctIndex: 0,
+          hint: "Look at what Charlie does once 'a blizzard threatens the barn chores.'",
+          successText: "Right on target! Charlie proved he could rise to the occasion when needed."
+        }
+      },
+      {
+        badge: "Chapter 9 • Book 9",
+        title: "Pony Scouts: Back in the Saddle",
+        emoji: "🏇",
+        bg: "linear-gradient(135deg, #fecdd3, #f43f5e)",
+        text: "Spring returns as you circle back to the Pony Scouts for the Grand Obstacle Course! One of the riders took a tumble last week and feels nervous getting back in the saddle. Remembering Rabbit's courage and Charlie's grit, you help them take a deep breath, grip the reins, and finish in first place.",
+        clue: "Item Gained: The Silver Horseshoe Trophy 🏆",
+        trial: {
+          difficulty: "🔥 Obstacle Course Trial",
+          question: "Why does the chapter specifically call back to 'Rabbit's courage and Charlie's grit' right before the rider grips the reins?",
+          options: [
+            "Those earlier stories serve as practical courage models to overcome post-fall nerves",
+            "Rabbit and Charlie rode on the rider's back during the obstacle course",
+            "The rider had never seen a horse or a saddle before spring arrived",
+            "Finishing in first place required no focus after taking a fall"
+          ],
+          correctIndex: 0,
+          hint: "Think about how past lessons in an adventure story help characters in later trials.",
+          successText: "Impressive! You connected the thread across earlier chapters."
+        }
+      },
+      {
+        badge: "Chapter 10 • Book 10",
+        title: "Splat the Cat: Back to School, Splat!",
+        emoji: "🐈‍⬛",
+        bg: "linear-gradient(135deg, #ddd6fe, #8b5cf6)",
+        text: "Your compass buzzes and whisks you into Cat School, where fluffy black Splat the Cat is panicking over his 'Show and Tell' project! His pet mouse, Seymour, is hiding inside Splat's lunchbox. You lend Splat your Turquoise Feather and Golden Acorn, turning his presentation into the best day of school ever.",
+        clue: "Clue Found: A postcard stamped 'Bonjour from Paris!'",
+        trial: {
+          difficulty: "🔥 Show & Tell Trial",
+          question: "Splat was panicking over Show and Tell with Seymour hiding in his lunchbox, yet the day ended as his best school day ever. What made the difference?",
+          options: [
+            "Bringing out the Turquoise Feather and Golden Acorn gave him exciting adventure items to share",
+            "Seymour ate the entire school building so class was canceled",
+            "Splat hid under his desk and skipped Show and Tell completely",
+            "The postcard from Paris erased his panic without any items"
+          ],
+          correctIndex: 0,
+          hint: "Look at what you lent Splat during his presentation.",
+          successText: "Nailed it! Those two quest items saved Splat's Show and Tell."
+        }
+      },
+      {
+        badge: "Chapter 11 • Book 11",
+        title: "Fancy Nancy and the Boy from Paris",
+        emoji: "🗼",
+        bg: "linear-gradient(135deg, #fbcfe8, #ec4899)",
+        text: "For your final stop, you arrive at a sparkling garden party where Nancy—dressed in tiaras, boas, and 'magnifique' style—is welcoming Robert, a new boy from Paris. Together, you share pastries, practice French words, and place the final story-gem into the lock of the Golden Library.",
+        clue: "Final Unlock: 'Magnifique!' Every story is back where it belongs!",
+        trial: {
+          difficulty: "🔥 Paris Grand Finale Trial",
+          question: "Chapter 11 brings together 'Bonjour from Paris!' from Chapter 10 and places the 'final story-gem' into the lock. Why does welcoming Robert fit as the final stop before the lock?",
+          options: [
+            "It completes the cross-chapter clue from Paris while uniting friendship with the final key piece",
+            "Robert already owned the Golden Library and locked it forever",
+            "Tiaras and boas are required to open every lock in the story",
+            "Paris was mentioned in Chapter 1 as the starting mountain peak"
+          ],
+          correctIndex: 0,
+          hint: "Connect the postcard clue at the end of Chapter 10 with Robert's arrival in Chapter 11.",
+          successText: "Magnifique! Every clue snapped cleanly into place."
+        }
+      },
+      {
+        badge: "Epilogue • Adventure Complete",
+        title: "Keeper of the Stories",
+        emoji: "👑",
+        bg: "linear-gradient(135deg, #fde68a, #d97706)",
+        text: "The Golden Library doors swing wide open, glowing with warm starlight. The Master smiles as Rabbit, Morris, Boris, Fox, Crow, Marley, Charlie, Splat, Blu, the Pony Scouts, and Fancy Nancy all wave from their pages. You are no longer just a reader—you are a true Story Adventurer!",
+        clue: "Want to change any story or question? Edit 'chapters' inside the HTML code!",
+        trial: {
+          difficulty: "🔥 Grand Keeper Trial",
+          question: "Counting the characters and groups explicitly named waving in the epilogue—Rabbit, Morris, Boris, Fox, Crow, Marley, Charlie, Splat, Blu, the Pony Scouts, and Fancy Nancy—how many distinct names/groups are listed?",
+          options: [
+            "11",
+            "9",
+            "12",
+            "10"
+          ],
+          correctIndex: 0,
+          hint: "Count carefully one by one: 1. Rabbit, 2. Morris, 3. Boris, 4. Fox, 5. Crow, 6. Marley, 7. Charlie, 8. Splat, 9. Blu, 10. the Pony Scouts, 11. Fancy Nancy.",
+          successText: "All 11 accounted for! You have truly earned the title of Keeper of the Stories."
+        }
+      }
+    ];
+
+    let currentIndex = 0;
+    const solvedSet = new Set();
+    const attemptsByChapter = {};
+    const selectedWrongByChapter = {};
+
+    const bookPage = document.getElementById("bookPage");
+    const chapterBadge = document.getElementById("chapterBadge");
+    const chapterTitle = document.getElementById("chapterTitle");
+    const illustrationBox = document.getElementById("illustrationBox");
+    const storyText = document.getElementById("storyText");
+    const adventureClue = document.getElementById("adventureClue");
+    const trialDifficulty = document.getElementById("trialDifficulty");
+    const attemptCounter = document.getElementById("attemptCounter");
+    const trialQuestion = document.getElementById("trialQuestion");
+    const optionsGrid = document.getElementById("optionsGrid");
+    const hintBtn = document.getElementById("hintBtn");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+    const pageNumber = document.getElementById("pageNumber");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressFill = document.getElementById("progressFill");
+    const chapterSelect = document.getElementById("chapterSelect");
+    const solvedCounter = document.getElementById("solvedCounter");
+
+    chapters.forEach((chap, idx) => {
+      const option = document.createElement("option");
+      option.value = idx;
+      option.textContent = `${idx === 0 ? "Cover" : idx === chapters.length - 1 ? "Epilogue" : "Ch. " + idx}: ${chap.title}`;
+      chapterSelect.appendChild(option);
+    });
+
+    function updateSolvedBadge() {
+      solvedCounter.textContent = `Trials Cleared: ${solvedSet.size} / ${chapters.length}`;
+    }
+
+    function renderTrial(index) {
+      const data = chapters[index];
+      const trial = data.trial;
+      const isSolved = solvedSet.has(index);
+      const attempts = attemptsByChapter[index] || 0;
+      const wrongChoices = selectedWrongByChapter[index] || new Set();
+
+      trialDifficulty.textContent = trial.difficulty + (isSolved ? " • Cleared ✓" : "");
+      attemptCounter.textContent = `Attempts: ${attempts}`;
+      trialQuestion.textContent = trial.question;
+
+      feedbackMsg.className = "feedback-msg";
+      feedbackMsg.textContent = "";
+
+      if (isSolved) {
+        feedbackMsg.textContent = trial.successText;
+        feedbackMsg.classList.add("show", "good");
+      }
+
+      optionsGrid.innerHTML = "";
+      trial.options.forEach((optText, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        const letter = ["A", "B", "C", "D"][optIdx] || "";
+        btn.textContent = `${letter}. ${optText}`;
+
+        if (isSolved && optIdx === trial.correctIndex) {
+          btn.classList.add("correct");
+        } else if (wrongChoices.has(optIdx)) {
+          btn.classList.add("wrong");
+        }
+
+        btn.disabled = isSolved || wrongChoices.has(optIdx);
+
+        btn.addEventListener("click", () => {
+          attemptsByChapter[index] = (attemptsByChapter[index] || 0) + 1;
+          attemptCounter.textContent = `Attempts: ${attemptsByChapter[index]}`;
+
+          if (optIdx === trial.correctIndex) {
+            solvedSet.add(index);
+            updateSolvedBadge();
+            renderTrial(index);
+          } else {
+            if (!selectedWrongByChapter[index]) {
+              selectedWrongByChapter[index] = new Set();
+            }
+            selectedWrongByChapter[index].add(optIdx);
+            btn.classList.add("wrong");
+            btn.disabled = true;
+            feedbackMsg.textContent = "Not quite—re-read the story passage carefully and try another choice.";
+            feedbackMsg.className = "feedback-msg show bad";
+          }
+        });
+
+        optionsGrid.appendChild(btn);
+      });
+
+      hintBtn.onclick = () => {
+        feedbackMsg.textContent = `Hint: ${trial.hint}`;
+        feedbackMsg.className = "feedback-msg show hint";
+      };
+    }
+
+    function renderPage(index, animate = true) {
+      if (animate) {
+        bookPage.classList.add("turning");
+      }
+
+      setTimeout(() => {
+        const data = chapters[index];
+        chapterBadge.textContent = data.badge;
+        chapterTitle.textContent = data.title;
+        illustrationBox.textContent = data.emoji;
+        illustrationBox.style.background = data.bg;
+        storyText.textContent = data.text;
+        adventureClue.textContent = data.clue;
+
+        renderTrial(index);
+
+        pageNumber.textContent = `Page ${index + 1} of ${chapters.length}`;
+        prevBtn.disabled = index === 0;
+        nextBtn.textContent = index === chapters.length - 1 ? "Start Over ↺" : "Next Page →";
+
+        chapterSelect.value = index;
+        progressFill.style.width = `${((index + 1) / chapters.length) * 100}%`;
+
+        if (animate) {
+          bookPage.classList.remove("turning");
+        }
+      }, animate ? 200 : 0);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderPage(currentIndex);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < chapters.length - 1) {
+        currentIndex++;
+        renderPage(currentIndex);
+      } else {
+        currentIndex = 0;
+        renderPage(currentIndex);
+      }
+    });
+
+    chapterSelect.addEventListener("change", (e) => {
+      currentIndex = parseInt(e.target.value, 10);
+      renderPage(currentIndex);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "SELECT") return;
+      if (e.key === "ArrowRight" && currentIndex < chapters.length - 1) {
+        currentIndex++;
+        renderPage(currentIndex);
+      }
+      if (e.key === "ArrowLeft" && currentIndex > 0) {
+        currentIndex--;
+        renderPage(currentIndex);
+      }
+    });
+
+    updateSolvedBadge();
+    renderPage(0, false);
+  </script>
+</body>
